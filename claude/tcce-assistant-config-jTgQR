@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEO-PI-3 - Test Complet de Personnalité</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .header p { font-size: 1.1em; opacity: 0.9; }
+        .progress-section {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .progress-bar {
+            background: #e9ecef;
+            height: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+        .progress-text { text-align: center; color: #495057; font-weight: 500; }
+        .content {
+            padding: 40px 30px;
+            max-height: 65vh;
+            overflow-y: auto;
+        }
+        .question-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        .question-number { color: #667eea; font-weight: bold; font-size: 0.9em; margin-bottom: 10px; }
+        .question-text { font-size: 1.05em; margin-bottom: 20px; color: #212529; font-weight: 500; line-height: 1.5; }
+        .response-options {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+        .response-btn {
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            text-align: center;
+            font-size: 0.85em;
+        }
+        .response-btn:hover { border-color: #667eea; transform: translateY(-2px); }
+        .response-btn.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white !important;
+            border-color: transparent;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+            transform: scale(1.05);
+        }
+        .response-btn.fd { color: #dc3545; }
+        .response-btn.d { color: #fd7e14; }
+        .response-btn.n { color: #ffc107; }
+        .response-btn.a { color: #28a745; }
+        .response-btn.fa { color: #667eea; }
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            padding: 30px;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-secondary:hover { background: #5a6268; transform: translateY(-2px); }
+        .btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-success:hover { background: #218838; transform: translateY(-2px); }
+        .home-screen {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        .home-screen h2 { font-size: 2em; margin-bottom: 20px; color: #212529; }
+        .home-screen p {
+            font-size: 1.05em;
+            color: #495057;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .info-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+        }
+        .info-icon { font-size: 2.5em; margin-bottom: 15px; }
+        .info-title { font-weight: 600; font-size: 1.1em; margin-bottom: 10px; color: #212529; }
+        .info-text { color: #6c757d; font-size: 0.95em; }
+        .btn-start { padding: 15px 50px; font-size: 1.1em; margin-top: 20px; }
+        .results-container { padding: 40px; max-height: 85vh; overflow-y: auto; }
+        .results-title { font-size: 2em; font-weight: bold; text-align: center; margin-bottom: 30px; color: #212529; }
+        .results-section { margin-bottom: 50px; }
+        .dimension-header {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+        }
+        .facette-row {
+            display: grid;
+            grid-template-columns: 150px 100px 200px 1fr 120px;
+            gap: 20px;
+            align-items: center;
+            padding: 18px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border: 1px solid #e9ecef;
+        }
+        .facette-name { font-weight: 600; color: #212529; font-size: 0.95em; }
+        .score-brut { font-weight: bold; color: #667eea; text-align: center; font-size: 1.1em; }
+        .percentile-badge {
+            font-weight: 600;
+            padding: 10px 15px;
+            border-radius: 6px;
+            text-align: center;
+            color: white;
+            font-size: 0.9em;
+        }
+        .percentile-20-34 { background: #721c24; }
+        .percentile-35-44 { background: #d97706; }
+        .percentile-45-55 { background: #6b7280; }
+        .percentile-56-65 { background: #059669; }
+        .percentile-66-80 { background: #0369a1; }
+        .percentile-bar {
+            background: #e9ecef;
+            height: 24px;
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+        .percentile-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        .dimension-row {
+            display: grid;
+            grid-template-columns: 150px 100px 200px 1fr 120px;
+            gap: 20px;
+            align-items: center;
+            padding: 22px;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 2px solid #667eea;
+        }
+        .dimension-name { font-weight: bold; font-size: 1.2em; color: #667eea; }
+        .export-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .export-modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .export-modal-title { font-size: 1.5em; font-weight: bold; margin-bottom: 20px; color: #212529; }
+        .export-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .export-option {
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: 600;
+            color: #667eea;
+        }
+        .export-option:hover { border-color: #667eea; background: #f8f9fa; }
+        .print-hidden { display: block; }
+        @media print {
+            body { background: white; }
+            .print-hidden { display: none; }
+            .controls { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const WEBHOOK_URL = 'https://formspree.io/f/mkozrzop';
+
+        const QUESTIONS = [
+            "Je ne suis pas du genre à me faire du souci.",
+            "J'aime vraiment bien la plupart des gens que je rencontre.",
+            "J'ai une imagination très active.",
+            "J'ai tendance à être cynique et sceptique en ce qui concerne les intentions des autres.",
+            "Je suis réputé(e) pour ma prudence et mon bon sens.",
+            "Je me mets souvent en colère à cause de la manière dont les gens me traitent.",
+            "J'essaye d'éviter les foules.",
+            "Les préoccupations esthétiques et artistiques ne sont pas très importantes pour moi.",
+            "Je ne suis ni rusé(e) ni sournois(e).",
+            "Je préfère me garder des possibilités de choix, plutôt que tout planifier à l'avance",
+            "Il est rare que je me sente trop seul(e) et cafardeux(se).",
+            "Je suis autoritaire, énergique, et je n'hésite pas à m'affirmer.",
+            "Sans émotion forte, la vie serait sans intérêt pour moi.",
+            "Certains trouvent que je suis égoïste et que je ne pense qu'à moi.",
+            "J'essaye d'accomplir consciencieusement toutes les tâches qui me sont confiées.",
+            "Quand j'ai affaire à d'autres personnes, je redoute toujours de faire une gaffe.",
+            "Dans le travail et dans les loisirs, je prends tout mon temps.",
+            "Je suis bien installé(e) dans mes habitudes.",
+            "Je préférerais coopérer avec les autres plutôt que me mettre en compétition avec eux.",
+            "Je suis nonchalant(e) et pas très ambitieux(se).",
+            "Je fais rarement des excès en quoi que ce soit.",
+            "J'ai souvent une forte envie de quelque chose qui romprait la monotonie.",
+            "Je prends souvent plaisir à jouer avec des théories ou des idées abstraites.",
+            "Cela ne me gêne pas de me vanter de mes talents et de ce que j'ai réalisé.",
+            "J'arrive assez bien à m'organiser pour faire les choses à temps.",
+            "Je me sens souvent désespéré(e) et je voudrais que quelqu'un d'autre résolve mes problèmes.",
+            "Je n'ai jamais sauté de joie au sens littéral du terme.",
+            "Je crois que laisser les étudiants écouter des orateurs controversés ne peut que les embrouiller et les égarer.",
+            "Les dirigeants politiques doivent être plus attentifs à l'aspect humain de leur politique.",
+            "Au fil des années, j'ai fait un certain nombre de choses plutôt stupides.",
+            "Il est facile de me faire peur.",
+            "Je n'ai pas beaucoup de plaisir à bavarder avec les gens.",
+            "J'essaie de maintenir toutes mes pensées dans une direction réaliste et d'éviter les envolées de l'imagination.",
+            "Je crois que la plupart des gens sont fondamentalement bien intentionnés.",
+            "Je ne prends pas les devoirs civiques, comme le vote, très au sérieux.",
+            "Je suis une personne d'humeur égale.",
+            "J'aime avoir beaucoup de gens autour de moi.",
+            "Il m'arrive quelques fois de m'absorber complètement dans la musique que j'écoute.",
+            "Si c'est nécessaire, je suis disposé(e) à manipuler les gens pour obtenir ce que je veux.",
+            "Je maintiens mes affaires nettes et propres.",
+            "Quelques fois, je me sens complètement sans valeur.",
+            "Je ne m'affirme pas toujours autant que je devrais.",
+            "J'éprouve rarement des émotions fortes.",
+            "J'essaye d'être poli(e) avec chaque personne que je rencontre.",
+            "Il m'arrive parfois de ne pas tenir mes engagements ou de ne pas assumer mes responsabilités comme je le devrais.",
+            "Je me sens rarement mal à l'aise quand je suis avec des gens.",
+            "Quand je fais quelque chose, je le fais avec énergie.",
+            "Je pense qu'il est intéressant d'apprendre de nouvelles activités de loisir et de s'y perfectionner.",
+            "Je peux être sarcastique et cassant(e) si besoin est.",
+            "J'ai un ensemble bien défini d'objectifs et je travaille pour les atteindre de façon ordonnée.",
+            "J'ai du mal à résister à mes désirs.",
+            "Je n'aimerais pas passer mes vacances à Las Vegas.",
+            "Je trouve les discussions philosophique ennuyeuses.",
+            "Je préfère ne pas parler de moi-même ni de ce que j'ai accompli.",
+            "Je perds beaucoup de temps avant de me mettre au travail.",
+            "Je me sens capable de faire face à la plupart de mes problèmes.",
+            "J'ai quelques fois éprouvé une joie intense ou de l'extase.",
+            "Je crois que les lois et les politiques sociales devraient changer pour refléter les besoins d'un monde qui change.",
+            "J'ai la tête dure, et je ne suis pas sentimental(e) dans mes attitudes.",
+            "J'examine les choses en détail avant d'arriver à une décision.",
+            "Il est rare que je me sente craintif(ve) ou anxieux(se).",
+            "J'ai la réputation d'être une personne chaleureuse et amicale.",
+            "J'ai une vie imaginaire active.",
+            "Je crois que la plupart des gens vont profiter de vous si vous les laissez faire.",
+            "Je me tiens au courant et je prends habituellement des décisions intelligentes.",
+            "J'ai la réputation d'avoir le sang chaud et de me mettre facilement en colère.",
+            "Je préfère habituellement faire les choses seul(e).",
+            "Assister à des spectacles de ballet ou de danse moderne m'ennuie.",
+            "Je ne pourrais tromper personne, même si je le voulais.",
+            "Je ne suis pas quelqu'un de très méthodique.",
+            "Je suis rarement triste ou déprimé(e).",
+            "J'ai souvent dirigé les groupes auxquels j'ai appartenu.",
+            "La manière dont je sens les choses est importante pour moi.",
+            "Certains me trouvent froid(e) et calculateur(trice).",
+            "Je paie mes dettes rapidement et dans leur totalité.",
+            "Certaines fois, j'ai eu tellement honte que j'aurais voulu me cacher.",
+            "J'ai tendance à travailler lentement mais sûrement.",
+            "Une fois que j'ai trouvé la bonne manière de faire quelque chose, je m'y tiens.",
+            "J'hésite à exprimer ma colère, même quand elle est justifiée.",
+            "Je préfère habituellement faire les choses seul(e).",
+            "J'ai peu de difficulté à résister à la tentation.",
+            "Il m'est arrivé de faire des choses rien que pour l'excitation ou le frisson.",
+            "Je prends plaisir à résoudre des problèmes ou des énigmes.",
+            "Je suis meilleur(e) que la plupart des gens, et je le sais.",
+            "Je suis quelqu'un d'efficace qui vient toujours à bout du travail.",
+            "Quand je suis sous la pression de situation trop difficile(s), j'ai quelques fois l'impression que je vais m'effondrer.",
+            "Je ne suis pas un(e) optimiste souriant(e).",
+            "Je crois que nous devrions nous tourner vers nos autorités religieuses pour les décisions concernant les questions morales.",
+            "On n'en fait jamais trop pour les pauvres et les personnes âgées.",
+            "Il m'arrive à l'occasion d'agir d'abord et de réfléchir ensuite.",
+            "Je me sens souvent tendu(e) et nerveux(se).",
+            "Beaucoup de gens me trouvent assez froid(e) et distant(e).",
+            "Je n'aime pas perdre mon temps à rêvasser.",
+            "Je pense que la plupart des gens auxquels j'ai affaire sont honnêtes et dignes de confiance.",
+            "Je me mets souvent dans des situations sans y être complètement préparé(e).",
+            "On ne me considère pas comme une personne susceptible et ombrageux(euse).",
+            "J'ai vraiment besoin des autres si je reste longtemps seul(e).",
+            "Je suis intrigué(e) par les formes et les motifs que je trouve dans l'art et dans la nature.",
+            "Être parfaitement honnête est une mauvaise façon de faire des affaires.",
+            "J'aime bien garder chaque chose à sa place, comme cela je sais exactement où elle est.",
+            "J'ai quelques fois éprouvé un sentiment profond de culpabilité ou de péché.",
+            "Dans les réunions, je laisse d'habitude les autres parler.",
+            "Il est rare que j'accorde beaucoup d'attention à mes sentiments du moment.",
+            "J'essaie en général d'être attentionné(e) et prévenant(e).",
+            "Il m'arrive de tricher quand je joue seul(e) (par exemple : quand je joue au solitaire, quand je fais des réussites...)",
+            "ça ne me gêne pas trop si les gens se moquent de moi ou me taquinent.",
+            "J'ai souvent le sentiment de déborder d'énergie.",
+            "J'essaie souvent des plats nouveaux et exotiques.",
+            "Si je n'aime pas les gens, je leur fais savoir.",
+            "Je travaille dur pour attendre mes objectifs.",
+            "Quand je suis devant mes plats favoris, j'ai tendance à trop manger.",
+            "J'ai tendance à éviter les films choquants ou effrayants.",
+            "Je perds quelques fois tout intérêt quand les gens parlent de sujet très abstraits et théoriques.",
+            "J'essaie d'être modeste.",
+            "J'ai du mal à me forcer à faire ce que je devrais.",
+            "Je garde la tête froide dans les situations d'urgence.",
+            "Quelques fois, je déborde de bonheur.",
+            "Je crois que les idées différentes du bon (bien, beau, vrai) et du mauvais (mal, laid, faux) que les gens ont dans d'autres sociétés peuvent être valables pour eux.",
+            "Je n'ai aucune sympathie pour les mendiants.",
+            "Avant d'agir, je réfléchis toujours aux conséquences de mon action.",
+            "Je ressens rarement de l'appréhension au sujet de l'avenir.",
+            "Je prends réellement plaisir à parler avec les gens.",
+            "Je prends plaisir à me concentrer sur une image intérieure ou une rêverie et à explorer toutes ses possibilités en les laissant croître et se développer.",
+            "Je suis méfiant(e) quand quelqu'un fait quelque chose de gentil pour moi.",
+            "Je suis fier(e) de la sûreté de mon jugement.",
+            "J'en arrive souvent à être dégoûté(e) par les gens auxquels je dois avoir affaire.",
+            "Je préfère habituellement faire les choses seul(e).",
+            "La poésie a peu ou pas d'effet sur moi.",
+            "Je détesterais qu'on me prenne pour un(e) hypocrite.",
+            "Il me semble que je ne serai jamais capable de m'organiser.",
+            "J'ai tendance à me faire faire des reproches quand quelque chose va de travers.",
+            "Les autres se tournent souvent vers moi pour prendre des décisions.",
+            "J'éprouve une grande variété d'émotions et de sentiments.",
+            "Je n'ai pas la réputation d'être généreux(se).",
+            "Quand je prends un engagement, on peut toujours compter sur moi pour aller jusqu'au bout.",
+            "Je me sens souvent inférieur(e) aux autres.",
+            "Je ne suis pas aussi rapide et dynamique que les autres.",
+            "Je préfère passer mon temps dans un entourage familier.",
+            "Quand on m'a insulté(e), j'essaie simplement de pardonner et d'oublier.",
+            "Je ne ressens pas un besoin intense de promotion.",
+            "Je m'abandonne rarement à mes impulsions.",
+            "J'aime bien être là où il y a de l'action.",
+            "Je prends plaisir à résoudre des problèmes ou des énigmes du genre \"casse-tête\" ou \"sport cérébral.\"",
+            "Je suis meilleur(e) que la plupart des gens, et je le sais.",
+            "Une fois que je démarre un projet, je le termine presque toujours.",
+            "Il est souvent difficile pour moi de prendre une décision.",
+            "Je ne me trouve pas particulièrement insouciant(e) et gai(e).",
+            "Je crois que la fidélité à ses propres idéaux et principes est plus importante que \"l'ouverture d'esprit\".",
+            "Les besoins humains devraient toujours avoir la priorité sur les considérations économiques.",
+            "Je fais souvent des choses sur l'impulsion du moment.",
+            "Je me fais souvent du souci à propos de choses qui pourraient mal tourner.",
+            "Je trouve facile de sourire et d'être agréable avec des inconnus.",
+            "Si je sens que mon esprit commence à dériver vers des rêveries, j'ai l'habitude de m'occuper et de me mettre à me concentrer sur un travail ou une activité.",
+            "Ma première réaction est de faire confiance aux gens.",
+            "Je n'ai pas l'impression de réussir complètement en quoi que ce soit.",
+            "Il en faut beaucoup pour me rendre furieux(se).",
+            "Je préférerais des vacances sur une plage à la mode plutôt que dans une cabane isolée dans les bois.",
+            "Certains genres de musique exercent sur moi une fascination sans fin.",
+            "Parfois, j'utilise la ruse pour amener les gens à faire ce que je veux.",
+            "J'ai tendance à être quelque peu méticuleux(se) et exigeant(e).",
+            "J'ai une mauvaise opinion de moi-même.",
+            "Je préfère suivre mon propre chemin plutôt que diriger les autres.",
+            "Je remarque rarement les changements d'humeur ou les sentiments que provoquent des environnements différents.",
+            "La plupart des gens que je connais m'aiment bien.",
+            "J'ai des principes moraux et j'y adhère strictement.",
+            "Je me sens à l'aise en présence de mes patrons ou d'autres autorités.",
+            "J'ai habituellement l'impression d'être pressé(e).",
+            "Je fais parfois des changements dans la maison, juste pour essayer quelque chose de différent.",
+            "Si quelqu'un provoque une bagarre, je suis prêt(e) à riposter.",
+            "Je m'efforce de réussir tout ce que je peux.",
+            "Je mange quelques fois à me rendre malade.",
+            "J'adore le frisson qu'on ressent sur les montagnes russes.",
+            "J'ai peu d'intérêt pour la réflexion sur la nature de l'univers ou sur la condition humaine.",
+            "Je n'ai pas l'impression d'être meilleur(e) que les autres, quelle que soit leur situation.",
+            "Quand un projet devient trop difficile, j'ai tendance à en démarrer un autre.",
+            "Je me débrouille assez bien dans une situation de crise.",
+            "Je suis une personne joyeuse et pleine de bonne humeur.",
+            "Je me trouve large d'esprit et tolérant(e) pour les façons de vivre des autres.",
+            "Je crois que tous les humains sont dignes de respect.",
+            "Il est rare que je prenne des décisions hâtives.",
+            "J'ai moins de peur(s) que la plupart des gens.",
+            "J'ai des liens affectifs forts avec mes amis.",
+            "Quand j'étais enfant, il était rare que je prenne plaisir à \"jouer à faire semblant\".",
+            "J'ai tendance à supposer le meilleur chez les gens.",
+            "Je suis quelqu'un de très compétent.",
+            "Il m'est parfois arrivé d'être amer(ère) et plein(e) de ressentiment.",
+            "Habituellement, les réunions qui rassemblent un grand nombre de personnes m'ennuient.",
+            "Quelques fois, quand je lis de la poésie ou quand je regarde une œuvre d'art, je ressens un frisson ou j'ai la chair de poule.",
+            "Il m'arrive de faire aux autres, ce que je veux en les menaçant ou en les flattant.",
+            "Je ne suis pas un(e) maniaque du nettoyage.",
+            "Quelques fois, les choses me semblent plutôt morne(s) et sans espoir.",
+            "Dans les conversations, j'ai tendance à parler plus que les autres.",
+            "Je trouve facile d'avoir de l'empathie, c'est-à-dire de ressentir moi-même ce que les autres ressentent.",
+            "Je me considère comme une personne charitable.",
+            "Ce que je fais, j'essaie de le faire soigneusement, comme ça il n'y a pas à le refaire.",
+            "Si j'ai dit ou fait quelque chose de mal à quelqu'un, je peux à peine supporter de le regarder en face à nouveau.",
+            "Mon rythme de vie est rapide.",
+            "En vacances, je préfère retourner dans un endroit que je connais bien plutôt qu'aller dans un nouvel endroit.",
+            "Je suis dur(e) et inflexible.",
+            "Je m'efforce à l'excellence dans tout ce que je fais.",
+            "Quelques fois, je fais sur une impulsion des choses que je regrette par la suite.",
+            "Je suis attiré(e) par les couleurs vives et les styles voyants.",
+            "J'ai beaucoup de curiosité intellectuelle.",
+            "J'aime mieux faire l'éloge des autres plutôt que recevoir moi-même des éloges.",
+            "Il y a tant de petits travaux qu'il faudrait faire que parfois, tout simplement, je les ignore tous.",
+            "Quand tout a l'air d'aller de travers, je reste capable de prendre les bonnes décisions.",
+            "J'emploie rarement des mots tels que \"fantastiques\" ou \"sensationnel\" pour décrire ce qui m'est arrivé.",
+            "Je pense que si les gens ne savent pas à quoi ils croient quand ils ont vingt-cinq ans, il y a quelque chose qui ne tourne pas rond chez eux.",
+            "J'ai de la compassion pour ceux qui ont moins de chance que moi.",
+            "Quand je pars en voyage, je prépare à l'avance un programme minutieux.",
+            "Des pensées effrayantes s'introduisent quelques fois dans ma tête.",
+            "Je m'intéresse vraiment aux gens avec lesquels je travaille.",
+            "J'aurais du mal à laisser simplement mon esprit vagabonder sans contrôle ni direction.",
+            "J'ai une grande confiance dans la nature humaine.",
+            "Je suis efficace et productif(ve) dans mon travail.",
+            "Pour moi, même des petites contrariétés peuvent être irritantes.",
+            "J'aime les \"fêtes\" avec plein de gens.",
+            "J'aime lire de la poésie qui met l'accent sur les sentiments et les images plutôt que sur le déroulement de l'histoire.",
+            "Je suis fier(ère) de l'habileté avec laquelle je manipule les gens.",
+            "Je passe beaucoup de temps à chercher des choses que j'ai mal rangées.",
+            "Trop souvent, quand les choses vont mal, je me décourage et j'ai envie d'abandonner.",
+            "Je ne trouve pas facile de prendre une situation en main.",
+            "Des choses étranges -comme certains parfums ou des noms d'endroit lointains- peuvent provoquer en moi des émotions puissantes.",
+            "Si je peux, je fais un effort pour aider les autres.",
+            "Il faudrait réellement que je sois malade pour manquer une journée de travail.",
+            "Quand des gens que je connais font des choses idiotes, je suis gêné(e) pour eux.",
+            "Je suis une personne très active.",
+            "Je prends toujours le même chemin quand je vais quelque part.",
+            "Je m'engage souvent dans des disputes avec ma famille ou mes collègues de travail.",
+            "Je consacre trop de temps au travail en négligeant la famille, les amis, les loisirs.",
+            "Je suis toujours capable de garder le contrôle de mes sentiments.",
+            "J'aime bien faire partie de la foule dans les manifestations sportives.",
+            "J'ai une grande variété d'intérêts intellectuels.",
+            "Je suis quelqu'un de supérieur.",
+            "J'ai beaucoup d'autodiscipline.",
+            "Je suis assez stable émotionnellement.",
+            "Je ris facilement.",
+            "Je crois que la \"nouvelle morale\" à base de permissivité n'est pas du tout une morale.",
+            "Je préférerais avoir la réputation de pardonner plutôt que celle d'être juste.",
+            "Avant de répondre à une question, j'y réfléchis à deux fois "
+        ];
+
+        const facette_pattern = ['N1', 'E1', 'O1', 'A1', 'C1', 'N2', 'E2', 'O2', 'A2', 'C2', 
+                                'N3', 'E3', 'O3', 'A3', 'C3', 'N4', 'E4', 'O4', 'A4', 'C4', 
+                                'N5', 'E5', 'O5', 'A5', 'C5', 'N6', 'E6', 'O6', 'A6', 'C6'];
+
+        const FACETTE_MAPPING = {};
+        for (let i = 0; i < 240; i++) {
+            FACETTE_MAPPING[i] = facette_pattern[i % 30];
+        }
+
+        const CLES_COTATION = {
+            0: "43210", 1: "01234", 2: "01234", 3: "43210", 4: "01234",
+            5: "01234", 6: "43210", 7: "43210", 8: "01234", 9: "43210",
+            10: "43210", 11: "01234", 12: "01234", 13: "43210", 14: "01234",
+            15: "01234", 16: "43210", 17: "43210", 18: "01234", 19: "01234",
+            20: "43210", 21: "01234", 22: "01234", 23: "43210", 24: "01234",
+            25: "01234", 26: "01234", 27: "43210", 28: "43210", 29: "01234",
+            30: "43210", 31: "01234", 32: "43210", 33: "01234", 34: "01234",
+            35: "43210", 36: "43210", 37: "01234", 38: "01234", 39: "43210",
+            40: "01234", 41: "01234", 42: "43210", 43: "43210", 44: "01234",
+            45: "43210", 46: "43210", 47: "01234", 48: "01234", 49: "43210",
+            50: "01234", 51: "01234", 52: "43210", 53: "43210", 54: "01234",
+            55: "43210", 56: "43210", 57: "01234", 58: "01234", 59: "43210",
+            60: "01234", 61: "43210", 62: "01234", 63: "01234", 64: "43210",
+            65: "01234", 66: "01234", 67: "43210", 68: "43210", 69: "01234",
+            70: "43210", 71: "43210", 72: "01234", 73: "01234", 74: "43210",
+            75: "01234", 76: "01234", 77: "43210", 78: "43210", 79: "01234",
+            80: "43210", 81: "43210", 82: "01234", 83: "01234", 84: "43210",
+            85: "01234", 86: "01234", 87: "43210", 88: "43210", 89: "01234",
+            90: "43210", 91: "01234", 92: "43210", 93: "43210", 94: "01234",
+            95: "43210", 96: "43210", 97: "01234", 98: "01234", 99: "43210",
+            100: "01234", 101: "01234", 102: "43210", 103: "43210", 104: "01234",
+            105: "43210", 106: "43210", 107: "01234", 108: "01234", 109: "43210",
+            110: "01234", 111: "01234", 112: "43210", 113: "43210", 114: "01234",
+            115: "43210", 116: "43210", 117: "01234", 118: "01234", 119: "43210",
+            120: "01234", 121: "43210", 122: "01234", 123: "01234", 124: "43210",
+            125: "01234", 126: "01234", 127: "43210", 128: "43210", 129: "01234",
+            130: "43210", 131: "01234", 132: "01234", 133: "01234", 134: "43210",
+            135: "01234", 136: "01234", 137: "43210", 138: "43210", 139: "01234",
+            140: "43210", 141: "43210", 142: "01234", 143: "01234", 144: "43210",
+            145: "01234", 146: "01234", 147: "43210", 148: "43210", 149: "01234",
+            150: "43210", 151: "01234", 152: "01234", 153: "43210", 154: "01234",
+            155: "43210", 156: "43210", 157: "01234", 158: "01234", 159: "43210",
+            160: "01234", 161: "01234", 162: "43210", 163: "43210", 164: "01234",
+            165: "01234", 166: "43210", 167: "01234", 168: "01234", 169: "43210",
+            170: "01234", 171: "01234", 172: "01234", 173: "43210", 174: "01234",
+            175: "43210", 176: "43210", 177: "01234", 178: "01234", 179: "01234",
+            180: "43210", 181: "43210", 182: "01234", 183: "43210", 184: "01234",
+            185: "01234", 186: "01234", 187: "43210", 188: "01234", 189: "43210",
+            190: "43210", 191: "01234", 192: "01234", 193: "01234", 194: "01234",
+            195: "01234", 196: "01234", 197: "01234", 198: "43210", 199: "43210",
+            200: "01234", 201: "01234", 202: "01234", 203: "01234", 204: "01234",
+            205: "43210", 206: "43210", 207: "43210", 208: "43210", 209: "01234",
+            210: "01234", 211: "01234", 212: "01234", 213: "43210", 214: "01234",
+            215: "01234", 216: "01234", 217: "01234", 218: "01234", 219: "43210",
+            220: "43210", 221: "01234", 222: "43210", 223: "01234", 224: "01234",
+            225: "01234", 226: "01234", 227: "01234", 228: "43210", 229: "43210",
+            230: "01234", 231: "43210", 232: "01234", 233: "01234", 234: "43210",
+            235: "01234", 236: "43210", 237: "01234", 238: "43210", 239: "01234"
+        };
+
+        const FACETTE_NAMES = {
+            'N1': 'Anxiété', 'N2': 'Colère', 'N3': 'Dépression', 'N4': 'Culpabilité', 'N5': 'Impulsivité', 'N6': 'Vulnérabilité',
+            'E1': 'Chaleur', 'E2': 'Assurance', 'E3': 'Sociabilité', 'E4': 'Activité', 'E5': 'Optimisme', 'E6': 'Amour-propre',
+            'O1': 'Imagination', 'O2': 'Intérêt artistique', 'O3': 'Émotionnalité', 'O4': 'Exploration', 'O5': 'Idées', 'O6': 'Valeurs',
+            'A1': 'Confiance', 'A2': 'Bonté', 'A3': 'Altruisme', 'A4': 'Conformité', 'A5': 'Modestie', 'A6': 'Attendrissement',
+            'C1': 'Compétence', 'C2': 'Ordre', 'C3': 'Sens du devoir', 'C4': 'Effort', 'C5': 'Discipline', 'C6': 'Délibération'
+        };
+
+        const DIMENSIONS = {
+            'N': 'Névrosisme',
+            'E': 'Extraversion',
+            'O': 'Ouverture',
+            'A': 'Amabilité',
+            'C': 'Conscienciosité'
+        };
+
+        const RESPONSE_LABELS = ['FD', 'D', 'N', 'A', 'FA'];
+        const RESPONSE_LONG = ['Fortement en désaccord', 'Désaccord', 'Neutre', 'Accord', 'Fortement d\'accord'];
+
+        function decodeClé(clé, réponse) {
+            // clé = "43210" ou "01234"
+            // réponse = 0-4 (FD, D, N, A, FA)
+            const chars = clé.split('');
+            return parseInt(chars[réponse]);
+        }
+
+        function convertToPercentile(score, isFacette = true) {
+            const minScore = isFacette ? 8 : 48;
+            const maxScore = isFacette ? 40 : 240;
+            const percentile = ((score - minScore) / (maxScore - minScore)) * 60 + 20;
+            return Math.round(Math.max(20, Math.min(80, percentile)));
+        }
+
+        function getInterpretation(percentile) {
+            if (percentile >= 20 && percentile <= 34) return 'Très faible';
+            if (percentile >= 35 && percentile <= 44) return 'Faible';
+            if (percentile >= 45 && percentile <= 55) return 'Moyen';
+            if (percentile >= 56 && percentile <= 65) return 'Élevé';
+            if (percentile >= 66 && percentile <= 80) return 'Très élevé';
+            return 'N/A';
+        }
+
+        function getPercentileClass(percentile) {
+            if (percentile >= 20 && percentile <= 34) return 'percentile-20-34';
+            if (percentile >= 35 && percentile <= 44) return 'percentile-35-44';
+            if (percentile >= 45 && percentile <= 55) return 'percentile-45-55';
+            if (percentile >= 56 && percentile <= 65) return 'percentile-56-65';
+            if (percentile >= 66 && percentile <= 80) return 'percentile-66-80';
+            return '';
+        }
+
+        function App() {
+            const [started, setStarted] = React.useState(false);
+            const [currentQuestion, setCurrentQuestion] = React.useState(0);
+            const [answers, setAnswers] = React.useState({});
+            const [selectedResponseIndex, setSelectedResponseIndex] = React.useState(null);
+            const [showResults, setShowResults] = React.useState(false);
+            const [savedProgress, setSavedProgress] = React.useState(null);
+
+            // ✅ CHARGER LES DONNÉES SAUVEGARDÉES AU DÉMARRAGE
+            React.useEffect(() => {
+                try {
+                    const savedAnswers = localStorage.getItem('neo_pi_answers');
+                    const savedQuestion = localStorage.getItem('neo_pi_current_question');
+                    const savedStarted = localStorage.getItem('neo_pi_started');
+                    
+                    if (savedAnswers && savedStarted === 'true') {
+                        const parsedAnswers = JSON.parse(savedAnswers);
+                        setAnswers(parsedAnswers);
+                        if (savedQuestion) {
+                            setCurrentQuestion(parseInt(savedQuestion));
+                        }
+                        setStarted(true);
+                        setSavedProgress(Object.keys(parsedAnswers).length);
+                    }
+                } catch (e) {
+                    console.log('Pas de données sauvegardées');
+                }
+            }, []);
+
+            // ✅ SAUVEGARDER LES RÉPONSES À CHAQUE CHANGEMENT
+            React.useEffect(() => {
+                try {
+                    localStorage.setItem('neo_pi_answers', JSON.stringify(answers));
+                    localStorage.setItem('neo_pi_current_question', currentQuestion.toString());
+                    localStorage.setItem('neo_pi_started', 'true');
+                } catch (e) {
+                    console.log('Erreur sauvegarde');
+                }
+            }, [answers, currentQuestion]);
+            const [showExportModal, setShowExportModal] = React.useState(false);
+
+            // Charger la réponse précédente si elle existe (une seule fois au changement de question)
+            React.useEffect(() => {
+                if (answers[currentQuestion] !== undefined) {
+                    const clé = CLES_COTATION[currentQuestion];
+                    for (let i = 0; i < 5; i++) {
+                        if (parseInt(clé[i]) === answers[currentQuestion]) {
+                            setSelectedResponseIndex(i);
+                            return; // Important : sortir après avoir trouvé
+                        }
+                    }
+                } else {
+                    setSelectedResponseIndex(null);
+                }
+            }, [currentQuestion, CLES_COTATION]); // Dépendance : seulement currentQuestion change
+
+            const handleAnswer = (responseIndex) => {
+                // Vérifier si déjà répondu à cette question
+                if (answers[currentQuestion] !== undefined) {
+                    return; // Ne pas répondre deux fois
+                }
+                
+                const clé = CLES_COTATION[currentQuestion];
+                const scoreCotation = decodeClé(clé, responseIndex);
+                
+                setSelectedResponseIndex(responseIndex);
+                setAnswers(prev => ({
+                    ...prev,
+                    [currentQuestion]: scoreCotation
+                }));
+            };
+
+            const nextQuestion = () => {
+                if (currentQuestion < QUESTIONS.length - 1) {
+                    setCurrentQuestion(currentQuestion + 1);
+                }
+            };
+
+            const prevQuestion = () => {
+                if (currentQuestion > 0) {
+                    setCurrentQuestion(currentQuestion - 1);
+                }
+            };
+
+            const calculateScores = () => {
+                const facetteScores = {};
+                for (let i = 0; i < 240; i++) {
+                    if (answers[i] !== undefined) {
+                        const facette = FACETTE_MAPPING[i];
+                        facetteScores[facette] = (facetteScores[facette] || 0) + answers[i];
+                    }
+                }
+                return facetteScores;
+            };
+
+            const calculateDimensions = (facetteScores) => {
+                const dimScores = { N: 0, E: 0, O: 0, A: 0, C: 0 };
+                Object.entries(facetteScores).forEach(([facette, score]) => {
+                    const dim = facette[0];
+                    dimScores[dim] += score;
+                });
+                return dimScores;
+            };
+
+            const submitAnswers = () => {
+                setShowResults(true);
+            };
+
+            const downloadJSON = () => {
+                const facetteScores = calculateScores();
+                const dimScores = calculateDimensions(facetteScores);
+
+                const exportData = {
+                    timestamp: new Date().toISOString(),
+                    testType: 'NEO-PI-3',
+                    totalQuestions: Object.keys(answers).length,
+                    rawScores: answers,
+                    scores: {
+                        facettes: facetteScores,
+                        dimensions: dimScores,
+                        percentiles: {
+                            facettes: Object.fromEntries(
+                                Object.entries(facetteScores).map(([f, s]) => [f, convertToPercentile(s, true)])
+                            ),
+                            dimensions: Object.fromEntries(
+                                Object.entries(dimScores).map(([d, s]) => [d, convertToPercentile(s, false)])
+                            )
+                        }
+                    }
+                };
+
+                const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `NEO-PI-3_${Date.now()}.json`;
+                a.click();
+                setShowExportModal(false);
+            };
+
+            const sendToWebhook = async () => {
+                const facetteScores = calculateScores();
+                const dimScores = calculateDimensions(facetteScores);
+
+                const payload = {
+                    timestamp: new Date().toISOString(),
+                    testType: 'NEO-PI-3',
+                    totalQuestions: Object.keys(answers).length,
+                    scores: {
+                        facettes: facetteScores,
+                        dimensions: dimScores,
+                        percentiles: {
+                            facettes: Object.fromEntries(
+                                Object.entries(facetteScores).map(([f, s]) => [f, convertToPercentile(s, true)])
+                            ),
+                            dimensions: Object.fromEntries(
+                                Object.entries(dimScores).map(([d, s]) => [d, convertToPercentile(s, false)])
+                            )
+                        }
+                    }
+                };
+
+                try {
+                    const response = await fetch(WEBHOOK_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    if (response.ok) {
+                        alert('✅ Résultats envoyés avec succès !\n\nVos données ont été sauvegardées de manière sécurisée.');
+                    } else {
+                        alert('⚠️ Erreur lors de l\'envoi. Veuillez réessayer.');
+                    }
+                    setShowExportModal(false);
+                } catch (err) {
+                    alert('⚠️ Erreur de connexion. Veuillez vérifier votre connexion Internet.');
+                    setShowExportModal(false);
+                }
+            };
+
+            const progress = (Object.keys(answers).length / QUESTIONS.length) * 100;
+
+            if (!started) {
+                return (
+                    <div className="container">
+                        <div className="header">
+                            <h1>NEO-PI-3</h1>
+                            <p>Test Complet de Personnalité - 240 Questions</p>
+                        </div>
+                        <div className="home-screen">
+                            <h2>Bienvenue au test NEO-PI-3</h2>
+                            {savedProgress && savedProgress > 0 ? (
+                                <div style={{backgroundColor: '#d4edda', border: '2px solid #28a745', borderRadius: '10px', padding: '20px', marginBottom: '30px'}}>
+                                    <p style={{color: '#155724', fontSize: '1.1em', fontWeight: 'bold'}}>
+                                        📊 Vous avez une progression sauvegardée !
+                                    </p>
+                                    <p style={{color: '#155724', marginTop: '10px'}}>
+                                        ✅ {savedProgress} / 240 questions répondues
+                                    </p>
+                                </div>
+                            ) : (
+                                <p>Répondez honnêtement à 240 affirmations pour obtenir une évaluation détaillée de votre personnalité selon le modèle OCEAN (Big Five).</p>
+                            )}
+                            <div className="info-grid">
+                                <div className="info-card">
+                                    <div className="info-icon">📋</div>
+                                    <div className="info-title">240 Questions</div>
+                                    <div className="info-text">Évaluation complète</div>
+                                </div>
+                                <div className="info-card">
+                                    <div className="info-icon">📊</div>
+                                    <div className="info-title">5 Dimensions</div>
+                                    <div className="info-text">Profil OCEAN</div>
+                                </div>
+                                <div className="info-card">
+                                    <div className="info-icon">🔬</div>
+                                    <div className="info-title">30 Facettes</div>
+                                    <div className="info-text">Analyse détaillée</div>
+                                </div>
+                                <div className="info-card">
+                                    <div className="info-icon">⏱️</div>
+                                    <div className="info-title">20-30 min</div>
+                                    <div className="info-text">Durée moyenne</div>
+                                </div>
+                            </div>
+                            {savedProgress && savedProgress > 0 ? (
+                                <div style={{display: 'flex', gap: '15px', justifyContent: 'center', flexWrap: 'wrap'}}>
+                                    <button className="btn btn-primary btn-start" onClick={() => setStarted(true)}>
+                                        ▶️ Continuer ({savedProgress}/240)
+                                    </button>
+                                    <button className="btn btn-secondary btn-start" onClick={() => {
+                                        if (confirm('Êtes-vous sûr ? Cela effacera votre progression.')) {
+                                            localStorage.removeItem('neo_pi_answers');
+                                            localStorage.removeItem('neo_pi_current_question');
+                                            localStorage.removeItem('neo_pi_started');
+                                            setAnswers({});
+                                            setCurrentQuestion(0);
+                                            setSavedProgress(null);
+                                        }
+                                    }}>
+                                        🔄 Recommencer
+                                    </button>
+                                </div>
+                            ) : (
+                                <button className="btn btn-primary btn-start" onClick={() => setStarted(true)}>
+                                    Commencer le Test
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                );
+            }
+
+            if (showResults) {
+                const facetteScores = calculateScores();
+                const dimScores = calculateDimensions(facetteScores);
+
+                return (
+                    <div className="container">
+                        <div className="header">
+                            <h1>NEO-PI-3 - Résultats</h1>
+                            <p>Feuille de Profil - Auto-Évaluation Mixte</p>
+                        </div>
+
+                        <div className="results-container">
+                            <div className="results-title">Analyse de Personnalité</div>
+
+                            {['N', 'E', 'O', 'A', 'C'].map(dim => (
+                                <div key={dim} className="results-section">
+                                    <div className="dimension-header">{dim} - {DIMENSIONS[dim]}</div>
+                                    
+                                    {[1, 2, 3, 4, 5, 6].map(num => {
+                                        const facette = `${dim}${num}`;
+                                        const scorebrut = facetteScores[facette] || 0;
+                                        const percentile = convertToPercentile(scorebrut, true);
+                                        const interpretation = getInterpretation(percentile);
+                                        const percentileClass = getPercentileClass(percentile);
+
+                                        return (
+                                            <div key={facette} className="facette-row">
+                                                <div className="facette-name">{facette}: {FACETTE_NAMES[facette]}</div>
+                                                <div className="score-brut">{scorebrut}/32</div>
+                                                <div className="percentile-bar">
+                                                    <div className="percentile-fill" style={{width: `${((percentile - 20) / 60) * 100}%`}}>
+                                                        {percentile}
+                                                    </div>
+                                                </div>
+                                                <div></div>
+                                                <div className={`percentile-badge ${percentileClass}`}>
+                                                    {interpretation}
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+
+                                    <div className="dimension-row">
+                                        <div className="dimension-name">{dim}</div>
+                                        <div className="score-brut">{dimScores[dim]}/192</div>
+                                        <div className="percentile-bar">
+                                            <div className="percentile-fill" style={{width: `${((convertToPercentile(dimScores[dim], false) - 20) / 60) * 100}%`}}>
+                                                {convertToPercentile(dimScores[dim], false)}
+                                            </div>
+                                        </div>
+                                        <div></div>
+                                        <div className={`percentile-badge ${getPercentileClass(convertToPercentile(dimScores[dim], false))}`}>
+                                            {getInterpretation(convertToPercentile(dimScores[dim], false))}
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        {showExportModal && (
+                            <div className="export-modal">
+                                <div className="export-modal-content">
+                                    <div className="export-modal-title">Exporter les résultats</div>
+                                    <div className="export-options">
+                                        <div className="export-option" onClick={downloadJSON}>
+                                            📄 Télécharger mes résultats (JSON)
+                                        </div>
+                                        <div className="export-option" onClick={sendToWebhook}>
+                                            ✉️ Envoyer mes résultats par email (sécurisé)
+                                        </div>
+                                    </div>
+                                    <button className="btn btn-secondary" onClick={() => setShowExportModal(false)}>Annuler</button>
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="controls print-hidden">
+                            <button className="btn btn-secondary" onClick={() => {
+                                setStarted(false);
+                                setCurrentQuestion(0);
+                                setAnswers({});
+                                setShowResults(false);
+                            }}>Recommencer</button>
+                            <button className="btn btn-success" onClick={() => setShowExportModal(true)}>📥 Exporter</button>
+                            <button className="btn btn-primary" onClick={() => window.print()}>🖨️ Imprimer</button>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="container">
+                    <div className="header">
+                        <h1>NEO-PI-3</h1>
+                        <p>Question {currentQuestion + 1} / {QUESTIONS.length}</p>
+                    </div>
+
+                    <div className="progress-section">
+                        <div className="progress-bar">
+                            <div className="progress-fill" style={{ width: `${progress}%` }}></div>
+                        </div>
+                        <div className="progress-text">{Math.round(progress)}% - {Object.keys(answers).length} / {QUESTIONS.length} questions</div>
+                    </div>
+
+                    <div className="content">
+                        <div className="question-card">
+                            <div className="question-number">Question {currentQuestion + 1}</div>
+                            <div className="question-text">{QUESTIONS[currentQuestion]}</div>
+                            <div className="response-options">
+                                {[0, 1, 2, 3, 4].map(idx => {
+                                    const clé = CLES_COTATION[currentQuestion];
+                                    const score = decodeClé(clé, idx);
+                                    return (
+                                        <button
+                                            key={idx}
+                                            className={`response-btn ${idx === 0 ? 'fd' : idx === 1 ? 'd' : idx === 2 ? 'n' : idx === 3 ? 'a' : 'fa'} ${selectedResponseIndex === idx ? 'selected' : ''}`}
+                                            onClick={() => handleAnswer(idx)}
+                                        >
+                                            <div>{RESPONSE_LABELS[idx]}</div>
+                                            <div style={{fontSize: '0.75em', marginTop: '4px'}}>{RESPONSE_LONG[idx]}</div>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="controls">
+                        <button className="btn btn-secondary" onClick={prevQuestion} disabled={currentQuestion === 0}>
+                            ← Précédent
+                        </button>
+                        {currentQuestion === QUESTIONS.length - 1 ? (
+                            <button 
+                                className="btn btn-primary" 
+                                onClick={submitAnswers}
+                                disabled={Object.keys(answers).length !== QUESTIONS.length}
+                            >
+                                Voir Résultats
+                            </button>
+                        ) : (
+                            <button className="btn btn-primary" onClick={nextQuestion}>
+                                Suivant →
+                            </button>
+                        )}
+                        <button className="btn btn-secondary" onClick={() => {
+                            setStarted(false);
+                            alert(`✅ Progression sauvegardée ! ${Object.keys(answers).length}/240 questions répondues.\n\nVous pouvez fermer et revenir plus tard.`);
+                        }}>
+                            ⏸️ Pause
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
